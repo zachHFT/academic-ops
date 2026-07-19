@@ -1,0 +1,14 @@
+# local environment & secrets — never committed
+.env
+
+# data & runtime artifacts (regenerable via fetch.py)
+*.db
+*.log
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# os
+.DS_Store

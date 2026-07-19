@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use academic-ops in your research or writing, please cite it as below."
+title: "academic-ops: map the researchers who matter in your field"
+type: software
+authors:
+  - name: "zachHFT"
+repository-code: "https://github.com/zachHFT/academic-ops"
+license: MIT
+date-released: 2026-07-19
+keywords:
+  - bibliometrics
+  - OpenAlex
+  - co-authorship network
+  - research networking
+  - academic career

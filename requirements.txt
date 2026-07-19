@@ -1,0 +1,6 @@
+requests
+networkx
+scipy
+streamlit
+pyvis
+pandas
