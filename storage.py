@@ -58,8 +58,8 @@ CREATE INDEX IF NOT EXISTS idx_works_year ON works(year);
 """
 
 
-def get_conn():
-    conn = sqlite3.connect(config.DB_PATH)
+def get_conn(field):
+    conn = sqlite3.connect(config.db_path(field))
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
     return conn

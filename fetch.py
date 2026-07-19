@@ -6,11 +6,11 @@ Two seeds:
     (catches influential papers published elsewhere: arXiv, probability journals...)
 
 Usage:
-  python fetch.py            # everything: journals, topics, authors
-  python fetch.py authors    # a single step
+  python fetch.py                            # default field, all steps
+  python fetch.py --field machine-learning   # another field
+  python fetch.py authors                    # a single step
 """
 
-import sys
 import time
 
 import requests
@@ -109,12 +109,15 @@ def _store_work(conn, w, seed):
         storage.upsert_authorship(conn, work_id, author_id, pos)
 
 
-def fetch_journal_works(conn):
-    journal_filter = "|".join(config.JOURNALS)
+def fetch_journal_works(conn, field_cfg):
+    journal_filter = "|".join(field_cfg["journals"])
     filter_str = (
         f"primary_location.source.id:{journal_filter},"
-        f"from_publication_date:{config.FROM_YEAR}-01-01"
+        f"from_publication_date:{field_cfg['from_year']}-01-01"
     )
+    min_cit = field_cfg.get("journal_min_citations", 0)
+    if min_cit > 0:
+        filter_str += f",cited_by_count:>{min_cit - 1}"
     n = 0
     for w in _iter_works(filter_str):
         _store_work(conn, w, seed="journal")
@@ -126,12 +129,12 @@ def fetch_journal_works(conn):
     print(f"Journal seed: {n} works.")
 
 
-def fetch_topic_works(conn):
-    topic_filter = "|".join(config.TOPICS)
+def fetch_topic_works(conn, field_cfg):
+    topic_filter = "|".join(field_cfg["topics"])
     filter_str = (
         f"primary_topic.id:{topic_filter},"
-        f"from_publication_date:{config.FROM_YEAR}-01-01,"
-        f"cited_by_count:>{config.TOPIC_MIN_CITATIONS - 1}"
+        f"from_publication_date:{field_cfg['from_year']}-01-01,"
+        f"cited_by_count:>{field_cfg['topic_min_citations'] - 1}"
     )
     n = 0
     for w in _iter_works(filter_str):
@@ -177,12 +180,23 @@ def enrich_authors(conn):
 
 
 if __name__ == "__main__":
-    conn = storage.get_conn()
-    steps = sys.argv[1:] or ["journals", "topics", "authors"]
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("steps", nargs="*", default=["journals", "topics", "authors"],
+                        help="subset of: journals topics authors (default: all)")
+    parser.add_argument("--field", default=config.DEFAULT_FIELD,
+                        choices=list(config.FIELDS), help="research field to ingest")
+    args = parser.parse_args()
+    steps = args.steps or ["journals", "topics", "authors"]
+    field_cfg = config.FIELDS[args.field]
+    print(f"Field: {field_cfg['label']} ({args.field})")
+
+    conn = storage.get_conn(args.field)
     if "journals" in steps:
-        fetch_journal_works(conn)
+        fetch_journal_works(conn, field_cfg)
     if "topics" in steps:
-        fetch_topic_works(conn)
+        fetch_topic_works(conn, field_cfg)
     if "authors" in steps:
         enrich_authors(conn)
     print("Stats:", dict(storage.stats(conn)))

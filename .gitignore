@@ -12,3 +12,6 @@ __pycache__/
 
 # os
 .DS_Store
+
+# personal launch drafts — not for the public repo
+launch/

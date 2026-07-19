@@ -4,3 +4,4 @@ scipy
 streamlit
 pyvis
 pandas
+plotly

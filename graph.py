@@ -131,5 +131,12 @@ def build_and_score(conn):
 
 
 if __name__ == "__main__":
-    conn = storage.get_conn()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--field", default=config.DEFAULT_FIELD,
+                        choices=list(config.FIELDS), help="research field to score")
+    args = parser.parse_args()
+    print(f"Field: {config.FIELDS[args.field]['label']} ({args.field})")
+    conn = storage.get_conn(args.field)
     build_and_score(conn)
