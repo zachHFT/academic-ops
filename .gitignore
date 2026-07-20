@@ -15,3 +15,6 @@ __pycache__/
 
 # personal launch drafts — not for the public repo
 launch/
+
+# personal outreach tool (v3) — private, never published
+outreach.py
